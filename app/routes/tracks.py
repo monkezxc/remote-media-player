@@ -1,5 +1,5 @@
 from fastapi import APIRouter, HTTPException
-
+from app.exceptions.tracks import TrackSearchError
 from app.schemas.tracks import TrackIn
 from app.schemas.user import SearchQuery
 
@@ -47,7 +47,10 @@ async def search_tracks(data: SearchQuery):
     else:
         raise HTTPException(
             status_code=404,
-            detail="semantic search is not implemented yet"
+            detail='Semantic search is not implemented yet'
         )
 
-    return final_candidates
+    if len(final_candidates) > 0:
+        return final_candidates
+    else:
+        raise TrackSearchError(query_type=search_type, query=search_query)
